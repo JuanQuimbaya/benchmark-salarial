@@ -43,7 +43,7 @@
   };
   function introTab(k) {
     const i = TAB_INFO[k];
-    return `<details class="itab" open><summary>¿Para qué sirve «${esc(i.t)}»?</summary><div class="itab-b"><div><h4>Objetivo</h4><p>${esc(i.obj)}</p></div><div><h4>Te sirve para</h4><p>${esc(i.sirve)}</p></div><div><h4>Se compone de</h4><ul>${i.comp.map(c => `<li>${c}</li>`).join('')}</ul></div></div></details>`;
+    return `<details class="itab" open><summary>¿Para qué sirve «${esc(i.t)}»?</summary><div class="itab-b"><div><h4>Objetivo</h4><p>${esc(i.obj)}</p></div><div><h4>Utilidad</h4><p>${esc(i.sirve)}</p></div><div><h4>Se compone de</h4><ul>${i.comp.map(c => `<li>${c}</li>`).join('')}</ul></div></div></details>`;
   }
   function pintarGuia() {
     $('#secciones').innerHTML = Object.entries(TAB_INFO).map(([k, i]) => `<div class="sec"><span class="hoja">${esc(i.hojas)}</span><h3><button type="button" data-ir="${k}">${esc(i.t)}</button></h3>
@@ -294,7 +294,7 @@
       return { cod: 'A', t: 'La vacante no tiene denominación CUOC', d: 'Quien publicó la vacante no registró una denominación CUOC, así que la ocupación se identifica solo por su título. Sin denominación no hay forma segura de asignarle un grupo CUOC 4D.' };
     if (corr === 'Sin cruce correlativa')
       return { cod: 'B', t: 'La denominación no está en la correlativa DANE', d: 'La denominación registrada no coincide con ninguna denominación de la correlativa DANE V5, por eso no tiene grupo CUOC 4D asignado.' };
-    return { cod: 'C', t: 'La denominación está en la correlativa DANE, pero su CUOC 4D no es seguro', d: `La denominación sí aparece en la correlativa (Categoría 2: ${corr || 'sin dato'}), pero no pasó la validación del código R. Para ser segura, la denominación debe tener una coincidencia DANE validada, un grupo 4D presente en GEIH, ningún conflicto de categoría y un único CUOC 4D posible. El Excel no guarda cuál de estas condiciones falló; eso se ve en la correlativa DANE (hoja 01_Base_Denominaciones).` };
+    return { cod: 'C', t: 'La denominación está en la correlativa DANE, pero su CUOC 4D no es seguro', d: `La denominación sí aparece en la correlativa ocupacional (clasificación: ${corr || 'sin dato'}), pero no pasó la validación del código R. Para ser segura, la denominación debe tener una coincidencia DANE validada, un grupo 4D presente en GEIH, ningún conflicto de categoría y un único CUOC 4D posible. El Excel no guarda cuál de estas condiciones falló; eso se ve en la correlativa DANE (hoja 01_Base_Denominaciones).` };
   }
   function filtrarCE(vs) {
     const f = S.f; return vs.filter(x => (!f.otye || x.otyeF === f.otye) && (!f.macro || x.macro === f.macro));
@@ -490,7 +490,7 @@
   function panelCEyT(R, ctx) {
     const head = (titulo, tags, nivel) => `<div class="panel-h"><div class="src"><span class="nm">CEyT · salarios ofertados en vacantes</span><span class="small muted">${esc(nivel || '')}</span></div><h3>${esc(titulo)}</h3><div class="tags">${tags || ''}</div></div>`;
     const pie = `<div class="panel-f">Fuente: CEyT · vacantes 2025 completo y ene.–oct. 2026 · unidad: vacante (puestos de trabajo aparte) · salario = banda SMMLV ofertada, no salario pagado.</div>`;
-    if (R.estado === 'panorama') return `<div class="panel ceyt">${head('Panorama por tipo de cargo', '<span class="tag">OTyE final del algoritmo</span>', 'Sin perfil seleccionado')}<div class="panel-b">${tablaPanoramaCEyT()}</div>${pie}</div>`;
+    if (R.estado === 'panorama') return `<div class="panel ceyt">${head('Panorama por tipo de cargo', '<span class="tag">OTyE según modelo multivariado</span>', 'Sin perfil seleccionado')}<div class="panel-b">${tablaPanoramaCEyT()}</div>${pie}</div>`;
     if (R.estado !== 'ok') return `<div class="panel ceyt">${head(S.sel ? S.sel.label : 'CEyT', '')}<div class="panel-b"><div class="estado-vacio"><b>${R.estado === 'vacio' ? (R.comp && R.comp.n ? 'Sin vacantes con estos filtros' : 'Sin vacantes CEyT') : 'No aplica a CEyT'}</b><span>${esc(R.msg)}</span>${R.comp && R.comp.n ? `<span class="small">Sin filtros, esta selección tiene ${fmtN(R.comp.n)} vacantes: OTyE final ${Object.entries(R.comp.otyeF).map(([k, x]) => k + ' ' + fmtN(x)).join(', ')} · macrosector ${Object.entries(R.comp.macro).map(([k, x]) => k + ' ' + fmtN(x)).join(', ')}.</span>` : ''}</div></div>${pie}</div>`;
     const a = R.a, c = R.comp, sel = S.sel;
     let tags = '';
@@ -515,7 +515,7 @@
     // OTyE
     const otF = c.otyeF, otC = c.otyeC;
     const filasOT = [...new Set([...TIPOS, ...Object.keys(otF), ...Object.keys(otC)])];
-    h += `<div class="bloque"><h4>Clasificación OTyE <span>vacantes · dos etiquetas que no siempre coinciden</span></h4><table class="mini"><thead><tr><th>Categoría</th><th class="r">Final del algoritmo ${tip('Es la que usa el filtro de tipo de cargo en CEyT.')}</th><th class="r">Correlativa (Categoría 2)</th></tr></thead><tbody>` +
+    h += `<div class="bloque"><h4>Clasificación OTyE <span>número de vacantes según cada método de clasificación</span></h4><table class="mini"><thead><tr><th>Categoría</th><th class="r">Modelo multivariado ${tip('Clasificación asignada por el modelo multivariado. Es la que aplica el filtro de tipo de cargo en CEyT.')}</th><th class="r">Correlativa ocupacional</th></tr></thead><tbody>` +
       filasOT.filter(k => otF[k] || otC[k]).map(k => `<tr><td>${esc(k)}</td><td class="r">${fmtN(otF[k] || 0)}</td><td class="r">${fmtN(otC[k] || 0)}</td></tr>`).join('') + `</tbody></table></div>`;
     const macros = Object.entries(c.macro).sort((x, y) => y[1] - x[1]);
     h += `<div class="small muted">Macrosector de las vacantes: ${macros.map(([k, x]) => `${esc(k)} ${fmtN(x)}`).join(' · ')}${c.macro['Total'] ? ' («Total» es etiqueta literal de origen)' : ''}.</div>`;
@@ -576,7 +576,7 @@
     ];
     if (RG.estado === 'nohomol') pts.unshift('<b>No hay comparación GEIH validada para esta selección</b>: ' + esc(RG.razon ? RG.razon.t : RG.msg) + '. Los datos CEyT sí se muestran completos.');
     if (RG.manual) pts.unshift('<b>GEIH es una referencia elegida manualmente</b>, no una homologación del Excel. Úsala con cautela.');
-    if (RG.estado === 'nocomp') pts.unshift('<b>GEIH no es comparable con el filtro de tipo de cargo</b>: en GEIH la clasificación viene de la correlativa del CUOC 4D; en CEyT, del algoritmo final de cada vacante.');
+    if (RG.estado === 'nocomp') pts.unshift('<b>GEIH no es comparable con el filtro de tipo de cargo</b>: en GEIH la clasificación viene de la correlativa del CUOC 4D; en CEyT, del modelo multivariado aplicado a cada vacante.');
     $('#interpretar').innerHTML = `<h3>Cómo interpretar esta comparación</h3><ul>${pts.map(p => `<li>${p}</li>`).join('')}</ul>`;
   }
 
@@ -620,13 +620,13 @@
   }
   const COLS_VAC = [
     { k: 'id', l: 'ID vacante' }, { k: 'titulo', l: 'Título publicado', w: true }, { k: 'den', l: 'Denominación CUOC', w: true }, { k: 'cuoc', l: 'CUOC seguro', f: x => x || 'Sin CUOC seguro' },
-    { k: 'anio', l: 'Año', n: true }, { k: 'mes', l: 'Mes', n: true }, { k: 'otyeC', l: 'OTyE correlativa' }, { k: 'otyeF', l: 'OTyE algoritmo' }, { k: 'macro', l: 'Macrosector' },
+    { k: 'anio', l: 'Año', n: true }, { k: 'mes', l: 'Mes', n: true }, { k: 'otyeC', l: 'OTyE correlativa ocupacional' }, { k: 'otyeF', l: 'OTyE modelo multivariado' }, { k: 'macro', l: 'Macrosector' },
     { k: 'sal', l: 'Banda salarial', f: x => x || 'Sin dato', sortKey: r => SAL.indexOf(r.sal) }, { k: 'edu', l: 'Educación', f: x => x || 'Sin dato', sortKey: r => EDU.indexOf(r.edu) },
     { k: 'puestos', l: 'Puestos', n: true }, { k: 'puestosOcup', l: 'Puestos ocupación', n: true }, { k: 'alerta', l: 'Alerta <10 puestos', alerta: true }
   ];
   const COLS_04 = [
     { k: 'Denominacion CUOC', l: 'Denominación', w: true }, { k: 'CUOC 4D DANE seguro', l: 'CUOC seguro', f: x => x || 'Sin CUOC seguro' },
-    { k: 'OTyE correlativa (Categoria 2)', l: 'OTyE correlativa' }, { k: 'OTyE final algoritmo', l: 'OTyE algoritmo' }, { k: 'Macrosector', l: 'Macrosector' },
+    { k: 'OTyE correlativa (Categoria 2)', l: 'OTyE correlativa ocupacional' }, { k: 'OTyE final algoritmo', l: 'OTyE modelo multivariado' }, { k: 'Macrosector', l: 'Macrosector' },
     { k: 'N vacantes 2025+2026', l: 'Vacantes', n: true }, { k: 'N puestos de trabajo (grupo OTyE-macrosector)', l: 'Puestos grupo', n: true },
     { k: 'P25 salarial (banda SMMLV)', l: 'Banda P25', sortKey: r => SAL.indexOf(r['P25 salarial (banda SMMLV)']) }, { k: 'Mediana salarial (banda SMMLV)', l: 'Banda mediana', sortKey: r => SAL.indexOf(r['Mediana salarial (banda SMMLV)']) },
     { k: 'P75 salarial (banda SMMLV)', l: 'Banda P75', sortKey: r => SAL.indexOf(r['P75 salarial (banda SMMLV)']) }, { k: 'Educacion modal', l: 'Educ. modal' },
@@ -634,7 +634,7 @@
   ];
   const COLS_07 = [
     { k: 'Ocupacion / nombre publicado', l: 'Ocupación / nombre publicado', w: true }, { k: 'Origen de identificacion', l: 'Origen' }, { k: 'CUOC 4D DANE seguro', l: 'CUOC seguro', f: x => x || 'Sin CUOC seguro' },
-    { k: 'OTyE correlativa (Categoria 2)', l: 'OTyE correlativa' }, { k: 'OTyE modal algoritmo', l: 'OTyE modal algoritmo' }, { k: 'Macrosector mas frecuente', l: 'Macrosector más frecuente' },
+    { k: 'OTyE correlativa (Categoria 2)', l: 'OTyE correlativa ocupacional' }, { k: 'OTyE modal algoritmo', l: 'OTyE modal (modelo multivariado)' }, { k: 'Macrosector mas frecuente', l: 'Macrosector más frecuente' },
     { k: 'N vacantes total', l: 'Vacantes', n: true }, { k: 'N puestos de trabajo total', l: 'Puestos', n: true },
     { k: 'P25 salarial (banda SMMLV)', l: 'Banda P25', sortKey: r => SAL.indexOf(r['P25 salarial (banda SMMLV)']) }, { k: 'Mediana salarial (banda SMMLV)', l: 'Banda mediana', sortKey: r => SAL.indexOf(r['Mediana salarial (banda SMMLV)']) },
     { k: 'P75 salarial (banda SMMLV)', l: 'Banda P75', sortKey: r => SAL.indexOf(r['P75 salarial (banda SMMLV)']) }, { k: 'Educacion modal', l: 'Educ. modal' }, { k: 'Alerta <10 puestos ocupacion', l: 'Alerta', alerta: true }
@@ -804,7 +804,7 @@
     if (X.sub === '06') { cx06(); return; }
     const ms = m.cov.macros05;
     $('#cxF').innerHTML = `<div class="filtros" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 10px">` +
-      (X.sub !== '07' ? `<div class="fld"><label for="cxO">OTyE final del algoritmo</label><select id="cxO"><option value="">Todas</option>${TIPOS.map(t => `<option ${t === X.f.otye ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      (X.sub !== '07' ? `<div class="fld"><label for="cxO">OTyE según modelo multivariado</label><select id="cxO"><option value="">Todas</option>${TIPOS.map(t => `<option ${t === X.f.otye ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         <div class="fld"><label for="cxM">Macrosector</label><select id="cxM"><option value="">Todos los macrosectores</option>${ms.map(t => `<option value="${esc(t)}" ${t === X.f.macro ? 'selected' : ''}>${t === 'Total' ? 'Total (etiqueta de origen)' : esc(t)}</option>`).join('')}</select></div>` : '') +
       `<div class="fld"><label for="cxC">Calidad</label><select id="cxC"><option value="">Todas</option><option value="sin" ${X.f.cal === 'sin' ? 'selected' : ''}>Sin alertas</option><option value="con" ${X.f.cal === 'con' ? 'selected' : ''}>Con alerta &lt; 10 puestos</option><option value="sinhom" ${X.f.cal === 'sinhom' ? 'selected' : ''}>Sin homologación CUOC</option></select></div></div>` +
       (X.key ? `<div class="chips" style="margin:0 0 10px"><span class="chip">Ocupación: ${esc(X.keyLbl)}<button type="button" id="cxK" aria-label="Quitar">×</button></span></div>` : '');
@@ -888,7 +888,7 @@
       <li><b>GEIH:</b> ocupados formales de Bogotá, ingresos laborales observados, factor FEX_C18, IPC a junio de 2026. 2025 completo y solo septiembre de 2026. La «suma persona-meses» del FEX no es número de personas.</li>
       <li><b>CEyT:</b> vacantes clasificadas de 2025 completo y enero–octubre de 2026. El salario es una banda SMMLV ofertada. Vacantes y puestos se cuentan por separado; las distribuciones se calculan por vacante.</li>
       <li><b>Unión:</b> solo por CUOC 4D DANE seguro (texto, con ceros iniciales). Sin uniones por nombre ni similitud. Las vacantes sin CUOC seguro se analizan en CEyT y en GEIH muestran «Sin homologación CUOC segura».</li>
-      <li><b>OTyE:</b> en GEIH, correlativa del CUOC 4D (univoco o mixto). En CEyT, dos etiquetas: correlativa (Categoría 2) y final del algoritmo; el filtro usa la final.</li>
+      <li><b>OTyE:</b> en GEIH, correlativa del CUOC 4D (univoco o mixto). En CEyT se registran dos clasificaciones: la correlativa ocupacional y la del modelo multivariado; el filtro aplica esta última.</li>
       <li><b>Macrosector:</b> «Todos los macrosectores» no filtra. «Total (etiqueta de origen)» filtra las vacantes cuyo valor literal es «Total»; no es la suma de todas.</li>
       <li><b>Qué hoja responde cada consulta:</b> ocupación CEyT sin filtros → 07; denominación con tipo de cargo y sector → 04; otras combinaciones → recálculo desde 05; GEIH total CUOC → 01; CUOC × sector → 03; tipo de cargo → 02. Nunca se promedian medianas ni porcentajes.</li>
       <li><b>Período:</b> no hay filtro por año porque GEIH no tiene microdatos en este libro. Los conteos de vacantes por año sí se muestran.</li>
