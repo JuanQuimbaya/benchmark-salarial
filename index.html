@@ -339,11 +339,11 @@ body.bloqueado>*:not(#puerta){visibility:hidden}
   <form class="caja" id="puertaForm" autocomplete="off">
     <span class="marca">Uso interno</span>
     <h1 id="puertaT">Benchmark salarial GEIH × CEyT</h1>
-    <p>Este tablero está protegido. Escribe la contraseña que te compartieron para ver los datos.</p>
+    <p>Este tablero es de acceso restringido. Ingrese la contraseña asignada para consultar la información.</p>
     <label for="puertaClave">Contraseña</label>
     <div class="fila"><input id="puertaClave" type="password" required autofocus><button id="puertaBtn" type="submit">Entrar</button></div>
     <div class="msg" id="puertaMsg" role="status"></div>
-    <div class="nota">Los datos van cifrados y solo se abren en tu navegador con la contraseña correcta.</div>
+    <div class="nota">La información está cifrada y solo se descifra en el navegador con la contraseña correcta.</div>
   </form>
 </div>
 
@@ -373,7 +373,7 @@ body.bloqueado>*:not(#puerta){visibility:hidden}
   </div>
   <div class="fuentes2" style="margin-top:0">
     <div class="g"><b>GEIH · ingreso observado</b>Ocupados formales de Bogotá. Ingresos laborales reales ponderados con FEX_C18, en COP de junio 2026.</div>
-    <div class="c"><b>CEyT · salario ofertado</b>Vacantes del Centro de Empleo. El salario es la banda en SMMLV que ofrece la vacante, no lo que se paga.</div>
+    <div class="c"><b>CEyT · salario ofertado</b>Vacantes del Centro de Empleo. El salario es la banda en SMMLV que ofrece la vacante, no el salario efectivamente pagado.</div>
   </div>
 </div>
 <div class="wrap">
@@ -386,10 +386,10 @@ body.bloqueado>*:not(#puerta){visibility:hidden}
       <div class="ejemplo">
         <h3>Ejemplo: Auxiliar contable</h3>
         <ol>
-          <li>Escribe «Auxiliar contable» en el buscador y elige la opción de <b>Denominación CEyT</b>.</li>
-          <li>Lee GEIH a la izquierda (grupo CUOC 4311) y CEyT a la derecha. Revisa N y alertas antes de usar una cifra.</li>
-          <li>Filtra por macrosector, por ejemplo Servicios. Si además eliges un tipo de cargo y el grupo GEIH es mixto (como el 4311), GEIH dirá «No comparable» en vez de forzar la categoría.</li>
-          <li>En «Detalle de la consulta» abre las vacantes que sustentan el resultado y exporta el CSV si lo necesitas.</li>
+          <li>Escriba «Auxiliar contable» en el buscador y seleccione la opción de <b>Denominación CEyT</b>.</li>
+          <li>Consulte GEIH a la izquierda (grupo CUOC 4311) y CEyT a la derecha. Revise N y las alertas antes de utilizar una cifra.</li>
+          <li>Filtre por macrosector, por ejemplo, Servicios. Si además selecciona un tipo de cargo y el grupo GEIH es mixto (como el 4311), GEIH indicará «No comparable» en lugar de forzar la categoría.</li>
+          <li>En «Detalle de la consulta» consulte las vacantes que sustentan el resultado y exporte el CSV si es necesario.</li>
         </ol>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <button class="btn prim" id="btnEjemplo" type="button">Ver este ejemplo</button>
@@ -420,7 +420,7 @@ body.bloqueado>*:not(#puerta){visibility:hidden}
   <section class="vista" id="v-comparador" hidden>
     <div id="intro-comparador"></div>
     <div class="buscador">
-      <h2>¿Qué perfil quieres consultar?</h2>
+      <h2>¿Qué perfil desea consultar?</h2>
       <div class="q-wrap">
         <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Ej.: Enfermera jefe, Auxiliar contable, 2221, Desarrollador de software…"
           role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Buscar perfil, denominación, título o código CUOC">
@@ -501,7 +501,7 @@ body.bloqueado>*:not(#puerta){visibility:hidden}
     } catch (e) {
       try { sessionStorage.removeItem('bm_clave'); } catch (x) {}
       btn.disabled = false; msg.className = recordada ? 'msg' : 'msg err';
-      msg.textContent = recordada ? '' : (e.clave ? 'Contraseña incorrecta. Revisa mayúsculas y guiones.' : 'No se pudieron cargar los datos (' + e.message + '). Recarga la página.');
+      msg.textContent = recordada ? '' : (e.clave ? 'Contraseña incorrecta. Verifique mayúsculas y caracteres especiales.' : 'No se pudieron cargar los datos (' + e.message + '). Recargue la página.');
       inp.value = ''; inp.focus();
     }
   }
